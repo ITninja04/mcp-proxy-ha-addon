@@ -1,0 +1,6 @@
+configuration:
+  log_level:
+    name: Log level
+    description: How much mcp-proxy writes to the log. Everything else is set on the add-on's settings page (Open Web UI).
+network:
+  9090/tcp: Port MCP clients connect to
