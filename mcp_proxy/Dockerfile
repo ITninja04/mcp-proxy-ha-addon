@@ -1,3 +1,6 @@
+# Build args used in a FROM line must be declared before the first FROM.
+ARG MCP_PROXY_VERSION=v1.8.0
+
 # The settings page and the process supervisor are TypeScript, bundled by Bun
 # here and run by the Node that the upstream image already ships for
 # npx-launched MCP servers.
@@ -12,7 +15,6 @@ RUN bun run build
 # node, npx, uv and uvx, which is what stdio MCP servers are launched with.
 # Building from it (rather than compiling mcp-proxy onto a Home Assistant base
 # image) keeps the runtime identical to what upstream tests and ships.
-ARG MCP_PROXY_VERSION=v1.8.0
 FROM ghcr.io/tbxark/mcp-proxy:${MCP_PROXY_VERSION}
 ARG MCP_PROXY_VERSION
 
