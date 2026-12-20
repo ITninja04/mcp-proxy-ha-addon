@@ -675,6 +675,33 @@ function summaryOf(server: JsonObject): string {
 
 const TRANSPORT_LABEL: Record<Transport, string> = { "stdio": "Command", "streamable-http": "HTTP", "sse": "SSE" };
 
+/**
+ * Says so when the Public URL points at a port other than the one the add-on
+ * is published on, which is the usual reason every client gets connection
+ * refused. Only possible when the Supervisor reported the host port.
+ */
+function portMismatch(): HTMLElement | null {
+
+  const hostPort = state.loaded?.hostPort;
+  const base = str(proxySection().baseURL);
+  if(hostPort === undefined || base === "") {
+    return null;
+  }
+  let port: string;
+  try {
+    const url = new URL(base);
+    port = url.port === "" ? (url.protocol === "https:" ? "443" : "80") : url.port;
+  } catch {
+    return null;
+  }
+  // A reverse proxy in front (https, or a hostname on 80/443) legitimately uses another port.
+  if(port === String(hostPort) || port === "443" || port === "80") {
+    return null;
+  }
+  return h("div", { class: "banner info" }, h("div", { class: "banner-body" },
+    h("p", null, `The Public URL uses port ${port}, but this add-on is published on port ${hostPort}. Clients using the URLs shown here will not connect. Fix it on the Proxy tab.`)));
+}
+
 function renderServerList(): HTMLElement {
 
   const entries = Object.entries(servers()).filter((entry): entry is [string, JsonObject] => isObject(entry[1]));
@@ -712,6 +739,7 @@ function renderServerList(): HTMLElement {
   });
 
   return h("section", null,
+    portMismatch(),
     h("div", { class: "section-head" },
       h("div", null,
         h("h2", null, "Servers"),
@@ -1071,6 +1099,7 @@ function renderProxyTab(): HTMLElement {
   });
 
   return h("section", null,
+    portMismatch(),
     h("div", { class: "card" },
       h("h2", null, "Proxy"),
       textValue(proxy, "baseURL", {

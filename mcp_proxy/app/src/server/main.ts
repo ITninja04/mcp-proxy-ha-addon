@@ -15,10 +15,6 @@ const settings = loadSettings();
 const logs = new LogBuffer();
 const store = new ConfigStore(settings);
 
-if(store.ensure()) {
-  logs.push("ui", `No config found, wrote a starter config with a generated auth token to ${store.path}.`);
-}
-
 const supervisor = new ProxySupervisor(settings, store, logs);
 const authorize = new AuthorizeManager(settings, store.path, logs, async (server) => {
 
@@ -59,6 +55,11 @@ async function hostPort(): Promise<number | undefined> {
   }
   hostPortCache = { value, at: Date.now() };
   return value;
+}
+
+// The host port is not always the container port (9090 is often taken on the host), so the starter baseURL asks the Supervisor first.
+if(store.ensure(await hostPort())) {
+  logs.push("ui", `No config found, wrote a starter config with a generated auth token to ${store.path}.`);
 }
 
 const server = createUiServer({

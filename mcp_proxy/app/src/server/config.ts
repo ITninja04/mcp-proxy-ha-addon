@@ -44,11 +44,11 @@ export function revisionOf(text: string): string {
  * random bearer token: the proxy port is published on the LAN, and an open
  * proxy in front of tools that can act on the house is the wrong default.
  */
-export function defaultConfig(proxyPort: number): JsonObject {
+export function defaultConfig(proxyPort: number, hostPort = proxyPort): JsonObject {
 
   return {
     mcpProxy: {
-      baseURL: `http://homeassistant.local:${proxyPort}`,
+      baseURL: `http://homeassistant.local:${hostPort}`,
       addr: `:${proxyPort}`,
       name: "MCP Proxy",
       version: "1.0.0",
@@ -104,13 +104,13 @@ export class ConfigStore {
   }
 
   /** Writes the default config on first start. Never touches an existing file. */
-  ensure(): boolean {
+  ensure(hostPort?: number): boolean {
 
     if(existsSync(this.path)) {
       return false;
     }
     mkdirSync(dirname(this.path), { recursive: true });
-    writeFileSync(this.path, serialize(defaultConfig(this.#settings.proxyPort)), { mode: 0o600 });
+    writeFileSync(this.path, serialize(defaultConfig(this.#settings.proxyPort, hostPort)), { mode: 0o600 });
     return true;
   }
 

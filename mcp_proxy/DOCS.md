@@ -86,7 +86,9 @@ The list shows, for each server, what happened when the proxy last started:
   Restart the add-on after changing it.
 
 The proxy port (9090 inside the add-on) can be moved to another host port in
-the add-on's **Network** settings. The proxy always listens on 9090 inside
+the add-on's **Network** settings. If Home Assistant says port 9090 is
+already in use when the add-on starts, pick another port there and update
+the Public URL on the **Proxy** tab to match. The proxy always listens on 9090 inside
 the add-on, so `mcpProxy.addr` is set back to `:9090` on save.
 
 ## Files

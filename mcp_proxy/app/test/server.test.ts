@@ -141,3 +141,10 @@ describe("ConfigStore.save", () => {
     expect(readFileSync(settings.configPath, "utf8")).toBe(edited);
   });
 });
+
+test("the starter config points clients at the host port when it differs from the container port", () => {
+
+  const config = defaultConfig(9090, 9091) as { mcpProxy: { baseURL: string; addr: string } };
+  expect(config.mcpProxy.baseURL).toBe("http://homeassistant.local:9091");
+  expect(config.mcpProxy.addr).toBe(":9090");
+});

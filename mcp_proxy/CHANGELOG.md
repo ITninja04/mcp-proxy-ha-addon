@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.1
+
+- The starter config uses the host port the add-on is published on, not
+  always 9090.
+- The settings page warns when the Public URL's port is not the published
+  port.
+
 ## 1.0.0
 
 - First release, built on mcp-proxy v1.8.0.
