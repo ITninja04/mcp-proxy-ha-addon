@@ -156,10 +156,17 @@ function changed(): void {
   renderSaveBar();
 }
 
+let bannerTimer: ReturnType<typeof setTimeout> | undefined;
+
 function setBanner(banner: Banner | undefined): void {
 
   state.banner = banner;
   renderBanner();
+  clearTimeout(bannerTimer);
+  // Confirmations clear themselves; errors stay until dismissed, since they may need reading twice.
+  if(banner?.kind === "ok") {
+    bannerTimer = setTimeout(() => setBanner(undefined), 6000);
+  }
 }
 
 function str(value: Json | undefined): string {
@@ -801,7 +808,7 @@ function renderServerEditor(name: string): HTMLElement {
     changed();
   });
 
-  const transportSelect = selectInput({ label: "Connection", help: "How the proxy reaches this server." }, [
+  const transportSelect = selectInput({ label: "Type", help: "How the proxy reaches this server." }, [
     ["stdio", "Run a command (stdio)"],
     ["streamable-http", "Remote URL (streamable HTTP)"],
     ["sse", "Remote URL (SSE, older servers)"]
@@ -860,7 +867,12 @@ function renderServerEditor(name: string): HTMLElement {
         h("span", { class: `pill small ${editorStatus.tone}` }, h("span", { class: "dot" }), editorStatus.text)),
       routeError === undefined
         ? null
-        : h("div", { class: "banner error" }, h("div", { class: "banner-body" }, h("p", null, "The proxy could not start this server. Its last error:"), h("pre", null, routeError))),
+        : h("div", { class: "banner error" }, h("div", { class: "banner-body" },
+          h("p", null, "The proxy could not start this server. Its last error:"),
+          h("pre", null, routeError),
+          /authoriz/i.test(routeError) && transport !== "stdio"
+            ? h("p", null, isObject(server.oauth) ? "It needs a sign-in: use Sign in under OAuth sign-in below." : "It may need a sign-in: turn on Requires OAuth sign-in below, save, then sign in.")
+            : null)),
       h("div", { class: "endpoint" },
         h("span", { class: "field-label" }, "Clients connect to"),
         h("div", { class: "copy-row" },
@@ -885,7 +897,7 @@ function renderServerEditor(name: string): HTMLElement {
       h("h3", null, "Access"),
       ownTokens,
       tokenInherited
-        ? h("p", { class: "muted" }, tokens.length === 0 ? "The proxy has no default tokens, so this server is open to anyone who can reach the port." : `${tokens.length} default token(s) apply. Change them on the Proxy tab.`)
+        ? h("p", { class: "muted" }, tokens.length === 0 ? "The proxy has no default tokens, so this server is open to anyone who can reach the port." : `${tokens.length === 1 ? "The proxy's default token applies" : `${tokens.length} default tokens apply`}. Change them on the Proxy tab.`)
         : listEditor({ label: "Tokens for this server", addLabel: "Add token", secret: true, mono: true, generate: true, help: "Clients send one as Authorization: Bearer <token>. Leaving the list empty makes this server open." }, stringList(options, "authTokens"), (values) => {
 
           options.authTokens = values;
